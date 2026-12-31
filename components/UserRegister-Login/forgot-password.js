@@ -1,212 +1,132 @@
-import React, { useContext } from 'react'
-import Image from 'next/image'
-import Link from 'next/link'
-import styles from './style.module.css'
-import { motion } from 'framer-motion'
-import { ToastContainer, toast } from 'react-toastify'
-import { AuthContext } from '../authContext'
-import 'react-toastify/dist/ReactToastify.css'
+import React, { useState } from 'react'
+import { Mail } from 'lucide-react'
+import { toast } from 'react-toastify'
+import {
+    AuthAlert,
+    AuthBackToLogin,
+    AuthButton,
+    AuthField,
+    AuthLayout,
+    authShellStyles,
+} from './AuthShell'
 
-const host = process.env.NEXT_PUBLIC_HOST
-
-const cn = (...classes) => {
-    return classes.filter(Boolean).join(' ')
-}
+const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
+const EMAIL_REGEX =
+    /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
 
 const ForgotPassword = () => {
-    const context = useContext(AuthContext)
-    const [email, setEmail] = React.useState('')
+    const [email, setEmail] = useState('')
+    const [loading, setLoading] = useState(false)
+    const [feedback, setFeedback] = useState(null) // { variant: 'success' | 'error' | 'warning', text: string }
 
     const handleSubmit = async (event) => {
         event.preventDefault()
-        let body = { email: email }
-        // user input validation
-        if (email.length == 0) {
-            toast.warning('Please fill email', {
-                position: 'top-right',
-                autoClose: 3000,
-                hideProgressBar: false,
-                closeOnClick: true,
-                pauseOnHover: true,
-                draggable: true,
-                progress: undefined,
-                theme: 'light',
-            })
+
+        const trimmedEmail = email.trim().toLowerCase()
+        if (!trimmedEmail) {
+            const msg = 'Please enter your registered email address.'
+            setFeedback({ variant: 'warning', text: msg })
+            toast.warning(msg, { position: 'top-right', theme: 'dark' })
             return
         }
+
+        if (!EMAIL_REGEX.test(trimmedEmail)) {
+            const msg = 'Please provide a valid email address.'
+            setFeedback({ variant: 'warning', text: msg })
+            toast.warning(msg, { position: 'top-right', theme: 'dark' })
+            return
+        }
+
+        setLoading(true)
+        setFeedback(null)
+
         try {
-            const response = await fetch(`${host}/user/forgetpassword`, {
+            const response = await fetch(`${host}/auth/forgot-password`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify(body),
-                credentials: 'include',
+                body: JSON.stringify({ email_id: trimmedEmail }),
             })
 
-            //check if request is successful
-            // console.log(response.status)
-            if (response.status === 200 || response.status === 201) {
-                toast.success(
-                    'Please check your email for the password reset link. Make sure to check the spam folder as well.',
-                    {
-                        position: 'top-right',
-                        autoClose: 3000,
-                        hideProgressBar: false,
-                        closeOnClick: true,
-                        pauseOnHover: true,
-                        draggable: true,
-                        progress: undefined,
-                        theme: 'light',
-                    }
-                )
-            } else if (response.status === 409) {
-                const data = await response.json()
-                toast.error(data.message || 'Unable to reset password', {
+            const data = await response.json().catch(() => ({}))
+            setLoading(false)
+
+            if (response.status === 200 || response.status === 201 || data.success) {
+                const successMsg =
+                    data.message ||
+                    'Please check your email for the password reset link. Make sure to check your spam folder.'
+                setFeedback({ variant: 'success', text: successMsg })
+                toast.success(successMsg, {
                     position: 'top-right',
-                    autoClose: 3000,
-                    hideProgressBar: false,
-                    closeOnClick: true,
-                    pauseOnHover: true,
-                    draggable: true,
-                    progress: undefined,
-                    theme: 'light',
+                    autoClose: 5000,
+                    theme: 'dark',
                 })
             } else {
-                const data = await response.json()
-                toast.error(data.message, {
+                const errMsg =
+                    data.message || 'Unable to request password reset. Please try again.'
+                setFeedback({ variant: 'error', text: errMsg })
+                toast.error(errMsg, {
                     position: 'top-right',
-                    autoClose: 3000,
-                    hideProgressBar: false,
-                    closeOnClick: true,
-                    pauseOnHover: true,
-                    draggable: true,
-                    progress: undefined,
-                    theme: 'light',
+                    autoClose: 4000,
+                    theme: 'dark',
                 })
             }
         } catch (err) {
-            console.log(err)
-            toast.error(
-                'Password reset failed. Check your internet connection',
-                {
-                    position: 'top-right',
-                    autoClose: 3000,
-                    hideProgressBar: false,
-                    closeOnClick: true,
-                    pauseOnHover: true,
-                    draggable: true,
-                    progress: undefined,
-                    theme: 'light',
-                }
-            )
+            console.error('[ForgotPassword] Error:', err)
+            setLoading(false)
+            const netErr = 'Password reset failed. Check your internet connection.'
+            setFeedback({ variant: 'error', text: netErr })
+            toast.error(netErr, { position: 'top-right', theme: 'dark' })
         }
     }
 
+    const progress =
+        loading || feedback?.variant === 'success'
+            ? 1
+            : EMAIL_REGEX.test(email.trim().toLowerCase())
+            ? 0.8
+            : email.trim().length > 0
+            ? 0.45
+            : 0
+
     return (
-        <div>
-            <ToastContainer
-                position="top-right"
-                autoClose={3000}
-                hideProgressBar={false}
-                newestOnTop
-                closeOnClick
-                rtl={false}
-                pauseOnFocusLoss
-                draggable
-                pauseOnHover
-                theme="light"
-            />
+        <AuthLayout
+            title="Forgot Password"
+            subtitle="Enter your registered email address and we will send you a link to reset your password."
+            progress={progress}
+        >
+            {feedback && (
+                <AuthAlert variant={feedback.variant}>{feedback.text}</AuthAlert>
+            )}
 
-            <motion.form
-                initial={{ opacity: 0, x: '-20%' }}
-                whileInView={{ opacity: 1, x: '0%' }}
-                transition={{ duration: 1 }}
-            >
-                <div className={styles.container}>
-                    <div className={styles.form}>
-                        <h2
-                            style={{
-                                fontSize: '2rem',
-                                fontFamily: 'Anavio Small Capitals W01 Bold',
-                                margin: ' -1rem 0 2rem 0',
-                                textAlign: 'center',
-                            }}
-                        >
-                            Password Reset
-                        </h2>
-                        <div className={styles.field}>
-                            <label htmlFor="email_id">Email ID</label>
-                            <br />
-                            <input
-                                type="email"
-                                name="Email_Id"
-                                placeholder="Eg: vineet@gmail.com"
-                                onChange={(e) => setEmail(e.target.value)}
-                                required
-                            />
-                            <br />
-                        </div>
+            <form className={authShellStyles.form} onSubmit={handleSubmit} noValidate>
+                <AuthField
+                    id="forgot-email"
+                    name="Email_Id"
+                    type="email"
+                    label="Registered Email"
+                    icon={Mail}
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => {
+                        setEmail(e.target.value)
+                        if (feedback?.variant === 'warning') setFeedback(null)
+                    }}
+                    disabled={loading}
+                    required
+                />
 
-                        <div
-                            style={{
-                                display: 'flex',
-                                flexDirection: 'column',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                            }}
-                        >
-                            <br />
-                            <div
-                                style={{
-                                    display: 'flex',
-                                    flexDirection: 'row',
-                                }}
-                            >
-                                <Link
-                                    href="/userLogin"
-                                    style={{
-                                        color: '#ffffff',
-                                        fontSize: '0.8rem',
-                                        marginBottom: 15,
-                                        textAlign: 'center',
-                                    }}
-                                >
-                                    Login Here
-                                </Link>
-                            </div>
-                        </div>
-                        {/* <motion.div
-                            whileHover={{ scale: 1.1 }}
-                            whileTap={{ scale: 0.8 }}
-                        >
-                            <button className={styles.fancyButton}>
-                                <span>SUBMIT</span>
-                                <Image
-                                    src={'/assets/Subtract.svg'}
-                                    className={styles.memberImage}
-                                    height={220}
-                                    width={220}
-                                    alt="register"
-                                />
-                            </button>
-                        </motion.div> */}
+                <AuthButton loading={loading} loadingLabel="Sending reset link…">
+                    Send Reset Link
+                </AuthButton>
+            </form>
 
-                        <div className={styles.hero_button}>
-                            <button
-                                className={cn(
-                                    styles.sexy_button,
-                                    styles.sexy_button_small
-                                )}
-                                onClick={handleSubmit}
-                            >
-                                SUBMIT
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </motion.form>
-        </div>
+            <div className={authShellStyles.footerLinks}>
+                <AuthBackToLogin href="/userLogin" />
+            </div>
+        </AuthLayout>
     )
 }
 

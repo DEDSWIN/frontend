@@ -1,431 +1,812 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Laila:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Italiana&display=swap');
 
 @font-face {
-    font-family: 'SF Ironsides'; /* Name for the font */
-    src: url('/font/SF_Ironsides.ttf') format('truetype'); /* Path to the font */
-    font-weight: normal; /* Define the weight */
-    font-style: normal;  /* Define the style */
-}
-
-.mainContainer {
-    width: 100%;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background-image: 
-    radial-gradient(
-            circle at center, 
-            rgba(255, 255, 255, 0.2) 0%, /* Brighter center */
-            rgba(0, 0, 0, 1) 70%, /* Darker towards the edges */
-            rgba(0, 0, 0, 1) 100% /* Fully black at the edges */
-        ),
-    url("/events/bgImg.png"); /* Add your image */
-
-    background-position: center 120px; /* Center the images horizontally */
-    background-repeat: repeat-y; /* Repeat images in the Y-direction */
-    background-size: 1200px 838.941px; /* Set the image dimensions */
-    background-blend-mode: overlay; /* Blend the image with the black background */
-
-   
-}
-
-
-.container {
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-   
-    align-items: center;
-    padding-top: 12vh;
-    transition: opacity 0.5s ease-in-out;
-    width: 90vw;
-    margin-bottom: 40px;
-    
-}
-
-
-
-.searchContainer{
-    width: 90%;
-    display: flex;
-    justify-content: space-around;
-    margin-top: 36px;
-}
-.searchbox {
-    display: flex;
-    width: 610px;
-    padding: 20px 24px;
-    justify-content: space-between;
-    align-items: center;
-    transition: opacity 0.5s ease-in-out;
-    border-bottom: 1px solid var(--Color-Primary500, #50FF00);
-    background: #000;
-
-    /* My Shadow 2 */
-    box-shadow: 4.123px -104.442px 29.546px 0px rgba(0, 0, 0, 0.02), 2.748px -66.651px 26.798px 0px rgba(0, 0, 0, 0.15), 1.374px -37.792px 22.675px 0px rgba(0, 0, 0, 0.50), 0.687px -16.491px 16.491px 0px rgba(0, 0, 0, 0.85), 0px -4.123px 8.933px 0px rgba(0, 0, 0, 0.98);
-    backdrop-filter: blur(30.920454025268555px);
-}
-.searchbar {
-   
-    flex-grow: 1;
-    color: #FFF;
-    background-color: #000;
-    border: none;
-    /* La/La - 20 Reg */
-    font-family: "Laila", serif;
-    font-size: 20px;
+    font-family: 'AnavioSmallCapitalsW01-Bold';
+    src: url('/font/Anavio_Small_Capitals_W01_Bold.ttf') format('truetype');
+    font-weight: 700;
     font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Laila';
+    src: url('/font/Laila-Regular.ttf') format('truetype');
     font-weight: 400;
-    line-height: 150%; /* 30px */
-    
+    font-style: normal;
+    font-display: swap;
 }
 
-.searchbar::placeholder {
-    color: #FFFFFF; /* Bright white placeholder text */
-    
-}
-.searchbar:focus {
-    outline: none; /* Ensures no border is applied when focused */
-    border: none;  /* Ensures the border property is also reset */
-}
-
-.searchicon {
-    width: 24px;
-height: 24px;
-flex-shrink: 0;
+.page {
+    width: 100%;
+    min-height: 100vh;
+    background-color: #000000;
+    color: #ffffff;
+    overflow-x: clip;
 }
 
-.leftgroup{
-    width: 183.728px;
-    height: 53.209px;
-    flex-shrink: 0;
+/* Subtle notice when showing archived catalog */
+.archiveNotice {
+    max-width: 720px;
+    margin: 0 auto 24px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(10, 10, 10, 0.92);
+    color: rgba(255, 255, 255, 0.78);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.82rem;
+    text-align: center;
+    line-height: 1.5;
 }
 
-.rightgroup{
-    width: 183.728px;
-    height: 53.209px;
-    flex-shrink: 0;
+/* Seamless golden particle wave background when no events are shown */
+.emptyWaveWrap {
+    --photo: url('/events/latest/detail-bg-2k.webp');
+    width: 100%;
+    background-color: #000000;
+    background-image:
+        radial-gradient(ellipse 80% 70% at 50% 45%, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.45) 100%),
+        var(--photo);
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-size: cover;
 }
 
-.textLinkContainer {
-    margin-top: 0px;
-    margin-right: 0px; 
-    margin-bottom: 15px;
-    display: flex;
-    justify-content: flex-end;
+.emptyWaveWrap .events1Section,
+.emptyWaveWrap .events2Section {
+    background: transparent;
+}
+
+/* ============================================================
+   EVENTS 1 — Golden Wave Spotlight Hero + Search + 3 Featured Cards
+   ============================================================ */
+.events1Section {
+    --photo: url('/events/latest/detail-bg-2k.webp');
     position: relative;
     width: 100%;
+    background-color: #000000;
+    background-image:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.08) 76%, #000000 100%),
+        var(--photo);
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    padding: clamp(92px, 8.8vw, 132px) clamp(14px, 4.4vw, 72px) clamp(36px, 5vw, 68px);
 }
 
-.textLink {
-    color: #FFF;
-    font-family: "Laila", serif;
-    font-size: 20px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 150%; /* 30px */
-    text-decoration: none;
-    transition: color 0.5s ease-in-out;
-    display: inline; 
-    right: 0px;
-    text-shadow: 0px 0px 10px rgba(255, 255, 255, 1);
-}
-
-.textLink::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    background: rgba(255, 255, 255, 0.5);
-    filter: blur(5px);
-    z-index: -1;
-    opacity: 0;
-    transition: opacity 0.3s ease-in-out;
-}
-
-@media screen and (max-width: 550px) {
-    .textLinkContainer {
-        justify-content: center;
+/* 4K photo for large and high-density screens */
+@media (min-width: 1921px), (min-width: 1200px) and (min-resolution: 1.5dppx) {
+    .emptyWaveWrap,
+    .events1Section {
+        --photo: url('/events/latest/detail-bg-4k.webp');
     }
 }
 
-.textLink {
-    animation: blink 1s infinite;
-}
-
-.titleBox {
+.events1Inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1480px;
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 34px;
+    align-items: center;
 }
 
-.centergroup {
-    display: flex;
-    justify-content: center; /* Centers horizontally */
-    align-items: center;    /* Centers vertically */
-    text-align: center;     /* Centers inline text within the element */
-    height: 100%;           /* Ensure the height is sufficient for vertical centering */
-}
-.titletext {
-    color: var(--Color-Primary500, #50FF00);
+.heroHeading {
+    margin: 0;
+    color: #ffffff;
     text-align: center;
-    font-family: "SF Ironsides", sans-serif;
-    font-size: 64px;
-    font-style: normal;
+    font-family: 'Italiana', Georgia, serif;
+    font-size: clamp(2.15rem, 4.6vw, 4.15rem);
     font-weight: 400;
-    line-height: 100%; /* 64px */
+    line-height: 1.08 !important;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-
-    background: #000;
-
-    /* Thick shadow in all directions */
-    box-shadow: 0px 20px 50px rgba(0, 0, 0, 0.5), 
-                0px -20px 50px rgba(0, 0, 0, 0.5), 
-                20px 0px 50px rgba(0, 0, 0, 0.5), 
-                -20px 0px 50px rgba(0, 0, 0, 0.5);
-
-    /* Optional blur for a soft effect */
-    backdrop-filter: blur(15px);
-
 }
 
-.fadeOut {
-    opacity: 0;
+.spotlightRow {
+    width: 100%;
+    max-width: 1260px;
+    margin-top: clamp(28px, 3.8vw, 52px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(16px, 3vw, 44px);
+}
+
+.searchEmpty {
+    margin-top: 36px;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.82);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.98rem;
+}
+
+.clearLinkBtn {
+    margin-top: 12px;
+    padding: 8px 20px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: #0a0a0a;
+    color: #ffffff;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.clearLinkBtn:hover {
+    background: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+}
+
+/* ============================================================
+   EVENTS 2 — Pure Black Full Grid with Figma Ratios & Gold Lines
+   ============================================================ */
+.events2Section {
+    position: relative;
+    width: 100%;
+    background-color: #000000;
+    padding: clamp(28px, 4vw, 56px) 0 clamp(64px, 7.5vw, 108px);
+    overflow-x: clip;
+}
+
+.allEventsHeading {
+    margin: 0 0 clamp(28px, 4vw, 52px);
+    padding: 0 clamp(16px, 4.4vw, 72px);
+    color: rgba(255, 255, 255, 0.94);
+    text-align: center;
+    font-family: 'Italiana', Georgia, serif;
+    font-size: clamp(1.75rem, 3.2vw, 2.85rem);
+    font-weight: 400;
+    line-height: 1.1 !important;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.events2Inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.eventsHeader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 clamp(16px, 4.4vw, 72px);
+    margin-bottom: clamp(32px, 4.4vw, 62px);
+}
+
+.gridHeading {
+    margin: 0;
+    color: #ffffff;
+    text-align: center;
+    font-family: 'Italiana', Georgia, serif;
+    font-size: clamp(2.15rem, 4.6vw, 4.15rem);
+    font-weight: 400;
+    line-height: 1.08 !important;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+/* Subtle underline search bar in Hero */
+.searchWrap {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-top: clamp(18px, 2.4vw, 30px);
+}
+
+.searchBox {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 10px 10px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.42);
+    background: transparent;
+    transition: border-color 0.2s ease;
+}
+
+.searchBox:focus-within {
+    border-bottom-color: #f5b96f;
+}
+
+.searchInput {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: #ffffff;
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(0.88rem, 1.1vw, 0.98rem);
+    font-weight: 300;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    outline: none;
+}
+
+.searchInput::placeholder {
+    color: rgba(255, 255, 255, 0.52);
+}
+
+.searchInput::-webkit-search-cancel-button {
+    display: none;
+}
+
+.searchIcon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    opacity: 0.72;
+}
+
+.searchClear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease;
+}
+
+.searchClear:hover {
+    background: rgba(255, 255, 255, 0.24);
+}
+
+.gridRows {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(26px, 5vw, 72px);
+    width: 100%;
+}
+
+.gridRow {
+    position: relative;
+    width: 100%;
+    padding: 0 clamp(14px, 4.4vw, 72px);
+}
+
+/* Straight edge-to-edge glowing warm-gold horizontal bars behind every row */
+.rowGoldLines {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.goldLineBar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: clamp(3px, 0.42vw, 7px);
+    background: linear-gradient(
+        180deg,
+        #d89a4d 0%,
+        #ffdfb0 48%,
+        #d89a4d 100%
+    );
+    box-shadow:
+        0 0 10px rgba(245, 185, 105, 0.85),
+        0 0 24px rgba(235, 160, 65, 0.5),
+        0 0 42px rgba(215, 130, 40, 0.25);
+    opacity: 0.96;
+}
+
+.goldLineTop {
+    top: 25%;
+}
+
+.goldLineBottom {
+    bottom: 25%;
+}
+
+/* Exact Figma proportions: 4.4% side margin, 5.2% gap, full-width feel */
+.grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(18px, 5.2vw, 78px);
+    width: 100%;
+    max-width: 1680px;
+    margin: 0 auto;
+    align-items: stretch;
+}
+
+/* ============================================================
+   Poster Cards (shared by Events 1 & Events 2)
+   ============================================================ */
+.posterCard {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    background-color: transparent;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    border: 1.5px solid transparent;
+    transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.posterLink {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1014 / 1138;
+    text-decoration: none;
+    color: inherit;
+    overflow: hidden;
+}
+
+.posterImage {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.posterCard:hover {
+    transform: translateY(-4px) scale(1.025);
+    border-color: #ffffff;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65), 0 0 22px rgba(255, 255, 255, 0.34);
+}
+
+.posterCard:hover .posterImage {
+    transform: scale(1.04);
+}
+
+.posterLink:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+
+/* Events 1 spotlight states */
+.spotlightSide {
+    filter: brightness(0.68) saturate(0.7);
+    opacity: 0.92;
+}
+
+.spotlightSide:hover {
+    filter: brightness(1) saturate(1);
+    opacity: 1;
+}
+
+.spotlightCenter {
+    border-color: #ffffff;
+    box-shadow:
+        0 20px 46px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(255, 255, 255, 0.35),
+        0 0 26px rgba(255, 255, 255, 0.28);
+    z-index: 2;
+}
+
+.spotlightCenter .posterLink {
+    aspect-ratio: 320 / 372;
+}
+
+/* Uniform grid cards matching latest Figma reference */
+
+.posterScrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.02) 0%,
+        rgba(0, 0, 0, 0.08) 46%,
+        rgba(0, 0, 0, 0.72) 78%,
+        rgba(0, 0, 0, 0.94) 100%
+    );
     pointer-events: none;
 }
 
-/* Fade-in effect
-.fadeIn {
-    opacity: 1;
-    transition: opacity 0.5s ease-in-out;
-} */
-
-.cardContainer {
-    display: flex;
-    flex-wrap: wrap; /* Allow wrapping of items to the next row */
-    justify-content: center; /* Add spacing between items */
-    ; /* Space between grid items */
-    gap: 32px;
-    max-width: 1065px;
-    margin-top: 63px;
-}
-
-
-
-
-
-.titleBox h1 {
-    font-size: min(100px, 15vw);
-    color: #1664bf;
-    font-weight: 700;
-    letter-spacing: -1.2px;
-}
-
-
-.workshopContainer{
+.posterCaption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0 16px clamp(20px, 2.6vw, 30px);
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    margin-bottom: 50px;
-    margin-top: 100px;
-    width: 90vw;
     align-items: center;
-}
-
-.workshoptitletext{
-    color: var(--Color-Primary500, #50FF00);
     text-align: center;
-    font-family: "SF Ironsides", sans-serif;
-    font-size: 64px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 100%; /* 64px */
-    text-transform: uppercase;
-    background: #000;
-
-    /* Thick shadow in all directions */
-    box-shadow: 0px 20px 50px rgba(0, 0, 0, 0.5), 
-                0px -20px 50px rgba(0, 0, 0, 0.5), 
-                20px 0px 50px rgba(0, 0, 0, 0.5), 
-                -20px 0px 50px rgba(0, 0, 0, 0.5);
-
-    /* Optional blur for a soft effect */
-    backdrop-filter: blur(15px);
-
-    
-
-    
+    gap: 5px;
+    pointer-events: none;
 }
 
-/* .imageBox {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
-
-.rulebook {
-    width: fit-content;
-    padding: 16px 36px;
-    background-color: #010031;
-    color: white;
-    border-radius: 10px;
-    font-size: min(20px, 5vw);
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.content {
-    margin: 50px 0;
-    width: 92vw;
-    /* width: 100vw; */
-    /*display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-evenly;
-    flex-wrap: wrap;
-    gap: 70px 20px;
-} */
-
-
-.sponsors{
-    background: #000300;
-    display: flex;
-    width: 100%;
-    padding-bottom: 48px;
-}
-.sponsors_title{
-    display: inline-flex;
-    padding: 32px 24px;
-    padding-top: 20px;
-    padding-left: 64px;
-    flex-direction: column;
-    justify-content: center;
-    align-content: space-around;
-    align-items: flex-start;
-    gap: 12px;
-    width: 500px;
-    min-width: 500px;
-}
-.sponsors_title > h2{
-    color: var(--Color-Primary500, #50FF00);
-
-    /* SF/SF - 64 Reg */
-    font-family: "SF Ironsides";
-    font-size: 64px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 100%; /* 64px */
-    text-transform: uppercase;
-}
-.sponsors_title > h3{
-    color: #FFF;
-
-    /* AN/AN - 24 */
-    font-family: 'AnavioSmallCapitalsW01-Bold';
-    font-size: 24px;
-    font-style: normal;
+.posterTitle {
+    margin: 0;
+    color: #ffffff;
+    font-family: 'AnavioSmallCapitalsW01-Bold', 'Cinzel', Georgia, serif;
+    font-size: clamp(1.1rem, 1.85vw, 1.5rem);
     font-weight: 700;
-    line-height: normal;
+    line-height: 1.15 !important;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
 }
-.sponsors_images_slider{
-    /* display: inline-flex;
-    align-items: center;
-    gap: 24px; */
-    overflow: hidden;
+
+.spotlightCenter .posterTitle {
+    font-size: clamp(1.3rem, 2.2vw, 1.85rem);
+}
+
+.posterSubtitle {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.9);
+    font-family: 'Laila', 'Poppins', sans-serif;
+    font-size: clamp(0.8rem, 1.1vw, 0.96rem);
+    font-weight: 400;
+    line-height: 1.35;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+/* Fallback tile when an event has no poster PNG */
+.posterFallback {
     width: 100%;
-    background-color: inherit;
-    align-content: center;
-    mask-image: linear-gradient(
-        to right,
-        transparent,
-        #000,
-        transparent
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 24px;
+    text-align: center;
+    background:
+        radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.06) 0%, rgba(0, 0, 0, 0.96) 72%),
+        url('/assets/sponsors.png') center / cover no-repeat;
+}
+
+.posterFallbackTitle {
+    font-family: 'AnavioSmallCapitalsW01-Bold', 'Cinzel', serif;
+    font-size: 1.45rem;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.posterFallbackSub {
+    font-family: 'Laila', serif;
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.72);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Skeleton & state boxes */
+.skeletonCard {
+    width: 100%;
+    aspect-ratio: 1014 / 1138;
+    border-radius: 6px;
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.04) 25%,
+        rgba(255, 255, 255, 0.1) 50%,
+        rgba(255, 255, 255, 0.04) 75%
     );
-}
-.autoScrollSponseAnimation{
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-    animation-name: autoScrollSponse;
+    background-size: 200% 100%;
+    animation: shimmer 1.5s linear infinite;
 }
 
-@media only screen and (max-width: 1250px) {
-    .sponsors{
-         flex-direction: column;
-         padding: 0 64px;
-         padding-bottom: 72px;
-    }
-    .sponsors_title{
-         margin-left: auto;
-         margin-right: auto;
-         text-align: center;
-         width: 100%;
-         max-width: 768px;
-         min-width: unset;
-         display: flex;
-         flex-direction: column;
-         align-items: center;
-         padding-left: 0;
-         padding-right: 0;
-    }
-    .sponsors{
-         padding-left: 48px;
-         padding-right: 48px;
-     }
- }
- @media only screen and (max-width: 768px){
-     .sponsors{
-         padding: 0 16px;
-         padding-bottom: 64px;
-     }
-     .sponsors_title > h2{
-         font-size: 48px;
-     }
-     .sponsors_title > h3{
-         font-size: 18px;
-     }
- }
- @media only screen and (max-width: 550px){
-     /* TODO */
-     .sponsors{
-         padding-left: 12px;
-         padding-right: 12px;
-     }
- }
- 
+.skeletonCenter {
+    aspect-ratio: 320 / 372;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+}
 
-@keyframes autoScrollSponse{
-    from{
-        left: -127.381px;
-    }to{
-        left: 100%;
+.skeletonSide {
+    opacity: 0.7;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
     }
 }
 
-@media screen and (max-width: 785px) {
-    .searchcontainer {
-        max-width: 70vw;
+.stateBox {
+    width: calc(100% - 32px);
+    max-width: 520px;
+    margin: 24px auto;
+    padding: 40px 24px;
+    border-radius: 12px;
+    border: 1px dashed rgba(255, 255, 255, 0.22);
+    background: rgba(5, 5, 5, 0.78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    text-align: center;
+}
+
+.stateBox h3 {
+    margin: 0;
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 1.65rem;
+    color: #ffffff;
+}
+
+.stateBox p {
+    margin: 10px 0 20px;
+    color: rgba(255, 255, 255, 0.72);
+    font-family: 'Laila', serif;
+    font-size: 0.96rem;
+    line-height: 1.6;
+}
+
+.stateBtn {
+    padding: 10px 24px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    background: #000000;
+    color: #ffffff;
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.stateBtn:hover {
+    background: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+}
+
+/* ============================================================
+   OUR PROUD SPONSORS — Bottom Band matching Events 2
+   ============================================================ */
+.sponsorsSection {
+    width: 100%;
+    background: #000300;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: clamp(32px, 4vw, 48px) 0;
+    display: flex;
+    align-items: center;
+    gap: clamp(20px, 3vw, 40px);
+    overflow: hidden;
+}
+
+.sponsorsTitle {
+    flex-shrink: 0;
+    width: clamp(300px, 34vw, 460px);
+    padding: 0 clamp(16px, 3vw, 32px) 0 clamp(20px, 4.5vw, 64px);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sponsorsTitle h2 {
+    margin: 0;
+    color: #ffffff;
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+    font-weight: 400;
+    line-height: 1.05 !important;
+    text-transform: uppercase;
+}
+
+.sponsorsTitle h3 {
+    margin: 0;
+    color: #ffffff;
+    font-family: 'AnavioSmallCapitalsW01-Bold', 'Cinzel', serif;
+    font-size: clamp(0.85rem, 1.3vw, 1.15rem);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.sponsorsViewport {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+}
+
+.sponsorsTrack {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    width: max-content;
+    animation: sponsorScroll 28s linear infinite;
+}
+
+.sponsorsViewport:hover .sponsorsTrack {
+    animation-play-state: paused;
+}
+
+.sponsorTile {
+    flex-shrink: 0;
+    width: 120px;
+    height: 120px;
+    border-radius: 6px;
+    background: #ffffff;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.sponsorLogo {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+}
+
+@keyframes sponsorScroll {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+/* ============================================================
+   Responsive Breakpoints (1920 -> 375)
+   Preserves the exact dark-and-gold Figma grid rhythm on tablet & phone
+   ============================================================ */
+@media (max-width: 1024px) {
+    .sponsorsSection {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 24px;
+        padding: 40px 24px;
+    }
+
+    .sponsorsTitle {
         width: 100%;
-    }
-    
-    .rightgroup{
-        display: none;
-    }
-    .leftgroup{
-        display: none;
+        padding: 0;
+        text-align: center;
+        align-items: center;
     }
 }
 
-@media screen and (max-width: 550px) {
-    .searchcontainer {
-        max-width: 80vw;
-        width: 100%;
+@media (max-width: 900px) {
+    .spotlightRow {
+        gap: 14px;
+        max-width: 680px;
     }
-    .searchbox{
-        width: 100%;
+
+    .gridRows {
+        gap: clamp(24px, 4.6vw, 38px);
     }
-   
+
+    .gridRow {
+        padding: 0 clamp(14px, 4vw, 32px);
+    }
+
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(14px, 4vw, 28px);
+    }
+
+    .goldLineBar {
+        height: 4px;
+        box-shadow:
+            0 0 8px rgba(245, 185, 105, 0.8),
+            0 0 18px rgba(235, 160, 65, 0.45);
+    }
+}
+
+@media (max-width: 580px) {
+    .events1Section {
+        padding: 84px 12px 28px;
+    }
+
+    .heroHeading {
+        font-size: clamp(1.85rem, 8vw, 2.35rem);
+        letter-spacing: 0.03em;
+    }
+
+    .spotlightRow {
+        margin-top: 22px;
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 8px;
+    }
+
+    .spotlightCenter {
+        border-width: 1.5px;
+        box-shadow:
+            0 12px 26px rgba(0, 0, 0, 0.65),
+            0 0 0 1px rgba(255, 255, 255, 0.35),
+            0 0 18px rgba(255, 255, 255, 0.26);
+    }
+
+    .spotlightSide {
+        opacity: 0.82;
+        filter: brightness(0.72) saturate(0.75);
+    }
+
+    .events2Section {
+        padding: 28px 0 56px;
+    }
+
+    .allEventsHeading {
+        font-size: clamp(1.4rem, 6vw, 1.75rem);
+        margin-bottom: 22px;
+    }
+
+    .searchBox {
+        max-width: 310px;
+        padding: 8px 6px 8px 8px;
+    }
+
+    .searchInput {
+        font-size: 0.86rem;
+    }
+
+    .gridRows {
+        gap: 22px;
+    }
+
+    .gridRow {
+        padding: 0 12px;
+    }
+
+    .grid {
+        gap: 12px;
+    }
+
+    .posterCard {
+        border-radius: 5px;
+    }
+
+    .goldLineBar {
+        height: 3px;
+        box-shadow:
+            0 0 6px rgba(245, 185, 105, 0.78),
+            0 0 14px rgba(235, 160, 65, 0.42);
+    }
+
+    .sponsorsSection {
+        padding: 36px 16px;
+    }
+
+    .sponsorTile {
+        width: 96px;
+        height: 96px;
+        padding: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .posterCard,
+    .posterImage,
+    .skeletonCard,
+    .sponsorsTrack {
+        transition: none;
+        animation: none;
+    }
 }

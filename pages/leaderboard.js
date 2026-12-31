@@ -9,22 +9,26 @@ import LeaderboardItem from '../components/Leaderboard/LeaderboardItem'
 import Items from '../components/Leaderboard/Items'
 import React, { useState } from 'react'
 import 'bootstrap/dist/css/bootstrap.min.css'
-const host = process.env.NEXT_PUBLIC_HOST
+import Loader from '../components/Loader'
+import { fetchCaLeaderboard } from '../lib/campusAmbassador'
 
 function Leaderboard() {
     const [searchInput, setSearchInput] = useState('')
     const [data, setData] = useState([])
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState('')
     useEffect(() => {
-        const response = fetch(`${host}/campasambassador/leaderboarddata`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        })
-            .then((response) => response.json())
-            .then((data) => {
-                setData(data.leaderBoardData)
+        let active = true
+        fetchCaLeaderboard('global')
+            .then((res) => {
+                if (!active) return
+                if (res.ok) setData(res.data?.leaderboard || [])
+                else setError(res.message || 'Could not load the leaderboard')
             })
+            .finally(() => active && setLoading(false))
+        return () => {
+            active = false
+        }
     }, [])
 
     return (
@@ -50,8 +54,8 @@ function Leaderboard() {
                 </div>
                 <div className="container">
                     <Head>
-                        <title>Leaderboard - Anwesha 2024</title>
-                        <meta name="description" content="Anwesha 2024" />
+                        <title>Campus Ambassador Leaderboard - Anwesha 2027</title>
+                        <meta name="description" content="Anwesha 2027 Campus Ambassador leaderboard" />
                         <link rel="icon" href="./AnwehsaIcon.png" />
                     </Head>
                 </div>
@@ -64,50 +68,52 @@ function Leaderboard() {
                                     setSearchInput(event.target.value)
                                 }
                                 value={searchInput}
-                                placeholder="Search for Participants"
+                                placeholder="Search by name or college"
                             />
                         </InputGroup>
                     </div>
 
-                    <Table striped responsive style={{ marginBottom: '100px' }}>
-                        <thead>
-                            <tr className={styles.heading_color}>
-                                <th>Position</th>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>Points</th>
-                            </tr>
-                        </thead>
+                    {loading ? (
+                        <Loader label="Loading leaderboard…" />
+                    ) : error ? (
+                        <p style={{ color: '#fff', textAlign: 'center', margin: '40px 0' }}>{error}</p>
+                    ) : data.length === 0 ? (
+                        <p style={{ color: '#fff', textAlign: 'center', margin: '40px 0' }}>
+                            No ambassadors on the board yet. <Link href="/ca-register">Become the first!</Link>
+                        </p>
+                    ) : (
+                        <Table striped responsive style={{ marginBottom: '100px' }}>
+                            <thead>
+                                <tr className={styles.heading_color}>
+                                    <th>Position</th>
+                                    <th>Name</th>
+                                    <th>College</th>
+                                    <th>Points</th>
+                                </tr>
+                            </thead>
 
-                        <tbody>
-                            {data
-                                .filter((post) => {
-                                    if (searchInput === '') {
-                                        return post
-                                    } else if (
-                                        post.full_name
-                                            .toLowerCase()
-                                            .includes(
-                                                searchInput.toLowerCase()
-                                            ) ||
-                                        post.email_id
-                                            .toLowerCase()
-                                            .includes(searchInput.toLowerCase())
-                                    ) {
-                                        return post
-                                    }
-                                })
-                                .map((post, pos) => (
-                                    <LeaderboardItem
-                                        key={pos + 1}
-                                        position={pos + 1}
-                                        name={post.full_name}
-                                        college={post.email_id}
-                                        points={post.score}
-                                    />
-                                ))}
-                        </tbody>
-                    </Table>
+                            <tbody>
+                                {data
+                                    .filter((row) => {
+                                        const q = searchInput.trim().toLowerCase()
+                                        return (
+                                            !q ||
+                                            (row.name || '').toLowerCase().includes(q) ||
+                                            (row.college_name || '').toLowerCase().includes(q)
+                                        )
+                                    })
+                                    .map((row) => (
+                                        <LeaderboardItem
+                                            key={row.user_id || row.rank}
+                                            position={row.rank}
+                                            name={row.name}
+                                            college={row.college_name}
+                                            points={row.points}
+                                        />
+                                    ))}
+                            </tbody>
+                        </Table>
+                    )}
                 </div>
             </div>
         </div>

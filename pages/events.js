@@ -1,242 +1,180 @@
-import styles from '../styles/events.module.css'
-import { Josefin_Sans, Montserrat } from '@next/font/google'
-import Image from 'next/image'
-import { motion } from 'framer-motion'
-import Link from 'next/link'
 import Head from 'next/head'
-import { useEffect, useState } from 'react'
-import Card from '../components/EventItem/index.js'
-import { useNavigate } from 'react-router-dom';
-// import Modal from '../components/EventItem/Modal.js'
-import EventItem from '../components/EventItem'
-import eventsDetails from '../public/events/events_data.json' assert { type: 'json' };
-import Modal from '../components/BigModal/index.js'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import EventsHero from '../components/Events/EventsHero'
+import EventsGrid from '../components/Events/EventsGrid'
+import SponsorsStrip from '../components/Events/SponsorsStrip'
+import {
+    getSpotlightEvents,
+    normalizeEvent,
+    sortEventsForGrid,
+} from '../components/Events/eventsData'
+import styles from '../styles/events.module.css'
 
-
-
-const workshopcardarr = [{
-    "Event Name": "techgyan x Anwesha",
-    "poster": '/events/workshopPoster.jpeg',
-    "Event": "2 days of workshop",
-}]
-
-const SponsorsSlider = ({ images, animation_duration = -1 }) => {
-    const width = 127.381; // IF YOU CHANGE THIS THEN CHANGE IT INSIDE autoScrollSponseAnimation ALSO
-    const heigth = 127.381;
-    const duration = animation_duration <= 0 ? Math.floor(10 * (images.length / 7)) : animation_duration;
-
-    const gap = 16;
-    return <div style={{
-        position: "relative",
-        backgroundColor: "inherit",
-        // minWidth: width * (images.length + 1),
-        minWidth: (width + gap) * images.length,
-        height: heigth
-    }}>
-        {
-            images.map((src, index) =>
-                <div key={index} className={styles.autoScrollSponseAnimation} style={{
-                    width: "100%",
-                    position: "absolute",
-                    left: "100%",
-                    // zIndex: 8,
-                    animationDelay: `${(duration / images.length) * index}s`,
-                    animationDuration: `${duration}s`,
-                    '--width': width
-                }}>
-                    <Image src={src} width={width} height={heigth} />
-                </div>
-            )
-        }
-    </div>
-}
+const PAGE_TITLE = 'Events | Anwesha 2027, IIT Patna'
+const PAGE_DESCRIPTION =
+    "Explore competitions, stage battles, literary contests, fine arts, film, and flagship cultural events at Anwesha 2027, IIT Patna's annual socio-cultural festival."
+const PAGE_URL = 'https://anwesha.iitp.ac.in/events'
 
 const Events = () => {
-    const [fadeOut, setFadeOut] = useState(false)
+    const host = process.env.NEXT_PUBLIC_HOST || '/api/backend'
+    const mediaBase = process.env.NEXT_PUBLIC_MEDIA_BASE || ''
 
-    // Handling fade-out effect on scroll   
-    useEffect(() => {
-        const handleScroll = () => {
-            const scrollPosition = window.scrollY
-            setFadeOut(scrollPosition > window.innerHeight / 4)
-        }
+    const [events, setEvents] = useState([])
+    const [specialEvents, setSpecialEvents] = useState([])
+    const [subEvents, setSubEvents] = useState([])
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState('')
+    const [searchQuery, setSearchQuery] = useState('')
 
-        window.addEventListener('scroll', handleScroll)
-        return () => window.removeEventListener('scroll', handleScroll)
-    }, [])
+    const loadEvents = useCallback(async () => {
+        setLoading(true)
+        setError('')
 
-    const handleWorkshopNavigation = () => {
-        window.location.href = "https://tech-gyan.in/workshop-iit-patna-checkout/";
-    };
-
-
-    let exceludedEvents = [
-    ]
-
-    const sponsorImages = [
-        'https://drive.google.com/uc?export=view&id=1sk_dXvHZCLN5QGH8x5ae4vjunza7kdwo', // 'Allen Cooper'
-        'https://drive.google.com/uc?export=view&id=1sO3UC-XMYPAggeQ_P3loZCSxjbXKiTzk', // 'Bihar Tourism'
-        'https://drive.google.com/uc?export=view&id=1NzTZh6D-THmqConUzrZ2tvC3PaJU3Ets', // 'Biryani'
-        'https://drive.google.com/uc?export=view&id=10JmGTjBV_wliW6EoE4ozwnErEHNWZlGe', // 'Boult'
-        'https://drive.google.com/uc?export=view&id=1sD17yO4Zwm449d9ilTh9cPRoTeUd4tpy', // 'Bihar Rajya Pul Nirman Nigam'
-        'https://drive.google.com/uc?export=view&id=1yCcmexPef2xI3lQXo7wJAzliDEyUIxh-', // 'Bihar State Aids Control Society'
-        'https://drive.google.com/uc?export=view&id=1QZLHYPSJsMLQUKssih7HPqU5DwMGkcnc', // 'Bihar State Electronics Development Corporation'
-        'https://drive.google.com/uc?export=view&id=1UBiVYAM7HGv-tjMiyTofA7_ZCWS959MG', // 'Bihar Council on Science and Technology'
-        'https://drive.google.com/uc?export=view&id=1gg9J_on8QTdBs64u7TVwpwkc45ydw4Eq', // 'Department of Information Technology'
-        'https://drive.google.com/uc?export=view&id=1FOtkwzHkA74tK7uMzHYaxSbz8W-N40EN', // 'Department of Industries'
-        'https://drive.google.com/uc?export=view&id=1EKapSE6Q9xbDmycY0XecwCEHKjxUqZzO', // 'Dominos'
-        'https://drive.google.com/uc?export=view&id=1_LI78ee0KbgufhKeFSNQJSK7DzqG6T6q', // 'Fueling'
-        'https://drive.google.com/uc?export=view&id=1NXlcqgtvPwuaGzr0KxNWWaIGvNgUWDax', // 'Hydration'
-        'https://drive.google.com/uc?export=view&id=1Ge6eJMxha0lNxzF8AXW-aT8fP11FXJHA', // 'Kala Akchar'
-        'https://drive.google.com/uc?export=view&id=1lvnREbJ84WauvAhwBCrtO7P11HO-HUz9', // 'NHAI'
-        'https://drive.google.com/uc?export=view&id=13oaVnvbhSXcAZTTajdcwXVJ-4YjGtRBu', // 'NTPC'
-        'https://drive.google.com/uc?export=view&id=12n_N2f4FyomvBlLOELPnGhLjgPdzCfkb', // 'Red FM'
-        'https://drive.google.com/uc?export=view&id=13M6yySVuABxMP7pus6Hy2HVbianRpSnA', // 'Road Chef'
-        'https://drive.google.com/uc?export=view&id=1MLfxr5ipb_m3VUkNCiAB3sc00hxz5fi-', // 'State Bank of India'
-        'https://drive.google.com/uc?export=view&id=1Vbu1tCEMNPzoeOqpydOcOSxHlPzVz3up', // 'Startup Bihar'
-        'https://drive.google.com/uc?export=view&id=1AA3qGrGqqTbmfo2DAWmkAWXs8KWTDC07', // 'The Community Events'
-        'https://drive.google.com/uc?export=view&id=1Ub5Ntbu30Kp-1dpYSeB0M_QtbjGsiVpI', // 'Times of India'
-        'https://drive.google.com/uc?export=view&id=1mX_WeCIywRV838QPn8AywiEWTSXSzMbM', // 'Waffcha'
-        'https://drive.google.com/uc?export=view&id=183hiDaFhULaFvHURLFMCWBPmT7RjMRWI', // 'Wat A Burger'
-    ];
-
-
-    const [events, setEvents] = useState([]);
-    const [filteredEvents, setFilteredEvents] = useState([]); // Manages the filtered events
-    useEffect(() => {
-        let host = process.env.NEXT_PUBLIC_HOST
-
-        async function callAPI() {
-            try {
-                const res = await fetch(`${host}/event/allevents`, {
+        try {
+            const [eventsRes, specialRes] = await Promise.all([
+                fetch(`${host}/events`, {
                     method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                })
-                const data = await res.json()
-                let result = data.filter((event) => {
-                    if (exceludedEvents.includes(event.id)) {
-                        return false
-                    }
-                    return true
-                })
-                setEvents(result)
-                setFilteredEvents(result)
-            } catch (e) {
-                console.log('Failed to fetch')
+                    headers: { 'Content-Type': 'application/json' },
+                }),
+                fetch(`${host}/events/special`, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' },
+                }).catch(() => null),
+            ])
+
+            if (!eventsRes.ok) {
+                throw new Error(`Request failed (${eventsRes.status})`)
             }
-        }
-        callAPI()
-    }, [])
 
-    const [isModalOpen, setIsModalOpen] = useState(false)
-    const [selectedEvent, setSelectedEvent] = useState(null)
-    const [searchQuery, setSearchQuery] = useState('');
-    const handleSearch = (e) => {
-        const query = e.target.value.toLowerCase();
-        setSearchQuery(query);
-        setFilteredEvents(
-            events.filter((event) =>
-                event.name.toLowerCase().includes(query)
+            const data = await eventsRes.json()
+            const eventsArray = Array.isArray(data) ? data : data.events || data.data || []
+            const normalized = eventsArray.map((ev) => normalizeEvent(ev, mediaBase))
+            const topLevel = normalized.filter((ev) => !ev.parent_event_id)
+
+            setEvents(topLevel)
+            setSubEvents(normalized.filter((ev) => ev.parent_event_id))
+
+            if (specialRes && specialRes.ok) {
+                const specialData = await specialRes.json()
+                const specialList = Array.isArray(specialData)
+                    ? specialData
+                    : specialData.events ||
+                      specialData.special_events ||
+                      specialData.specialEvents ||
+                      specialData.data ||
+                      []
+                setSpecialEvents(
+                    specialList
+                        .map((ev) => normalizeEvent(ev, mediaBase))
+                        .filter((ev) => !ev.parent_event_id)
+                )
+            } else {
+                setSpecialEvents([])
+            }
+        } catch (err) {
+            console.error('Failed to fetch events from API:', err)
+            setEvents([])
+            setSpecialEvents([])
+            setSubEvents([])
+            setError(
+                'Unable to load events from the server right now. Please check your connection or backend configuration and try again.'
             )
-        );
-    };
+        } finally {
+            setLoading(false)
+        }
+    }, [host, mediaBase])
 
+    useEffect(() => {
+        loadEvents()
+    }, [loadEvents])
 
-    const openModal = (event) => {
-        console.log('Modal opened for event:', event)
-        setSelectedEvent(event)
-        setIsModalOpen(true)
-    }
+    const orderedEvents = useMemo(() => sortEventsForGrid(events), [events])
 
+    const trimmedQuery = searchQuery.trim()
+    const isSearching = trimmedQuery.length > 0
 
-    const closeModal = () => {
-        setIsModalOpen(false)
-        setSelectedEvent(null)
-    }
+    const filteredEvents = useMemo(() => {
+        if (!isSearching) return orderedEvents
+        const needle = trimmedQuery.toLowerCase()
+        const matchingParents = new Set(
+            subEvents
+                .filter((sub) => (sub.title || '').toLowerCase().includes(needle))
+                .map((sub) => sub.parent_event_id)
+        )
+        return orderedEvents.filter((ev) => {
+            if (matchingParents.has(ev.id)) return true
+            return [ev.title, ev.subtitle, ev.club, ev.venue, ev.shortDescription]
+                .filter(Boolean)
+                .join(' ')
+                .toLowerCase()
+                .includes(needle)
+        })
+    }, [orderedEvents, subEvents, isSearching, trimmedQuery])
+
+    const spotlightEvents = useMemo(() => {
+        if (isSearching) return filteredEvents.slice(0, 3)
+        return getSpotlightEvents(orderedEvents, specialEvents)
+    }, [isSearching, filteredEvents, orderedEvents, specialEvents])
+
+    const showEmptyWave = !loading && filteredEvents.length === 0
+
     return (
-        <div className={styles.mainContainer}>
+        <div className={styles.page}>
             <Head>
-                <title>Events - Anwesha 2024</title>
-                <meta name="description" content="Events-Anwesha 2024" />
-                <link rel="icon" href="./logo_no_bg.svg" />
+                <title>{PAGE_TITLE}</title>
+                <meta name="description" content={PAGE_DESCRIPTION} />
+                <link rel="canonical" href={PAGE_URL} key="canonical" />
+                <meta property="og:type" content="website" key="og:type" />
+                <meta property="og:url" content={PAGE_URL} key="og:url" />
+                <meta property="og:title" content={PAGE_TITLE} key="og:title" />
+                <meta
+                    property="og:description"
+                    content={PAGE_DESCRIPTION}
+                    key="og:description"
+                />
+                <meta name="twitter:card" content="summary_large_image" key="twitter:card" />
+                <meta name="twitter:title" content={PAGE_TITLE} key="twitter:title" />
+                <meta
+                    name="twitter:description"
+                    content={PAGE_DESCRIPTION}
+                    key="twitter:description"
+                />
+                <link rel="icon" href="/logo_no_bg.svg" />
+                <link rel="preconnect" href="https://fonts.googleapis.com" />
+                <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+                <link
+                    href="https://fonts.googleapis.com/css2?family=Italiana&display=swap"
+                    rel="stylesheet"
+                />
             </Head>
 
-            <div className={styles.container}>
-                <div className={styles.textLinkContainer}>
-                    <a href="https://drive.google.com/file/d/13W7BuZjPRJdQPMkST3cp49r-L3qA3nZ-/view?usp=drivesdk" className={styles.textLink} target="_blank">
-                    How to register for Events</a>
-                </div>
-                <div className={styles.titleBox}>
-                    <div className={styles.centergroup}>
-                        <img src="/events/center_material.svg" alt="" />
-                    </div>
-                    <div className={styles.titletext}>EXPLORE THE EVENTS</div>
-                </div>
-                <div className={`${styles.searchContainer}`}>
-                    <div className={styles.leftgroup}>
-                        <img src="/events/left_material.svg" alt="" />
-                    </div>
-                    <div className={`${styles.searchbox}`}>
-                        <input
-                            className={styles.searchbar}
-                            type="text"
-                            placeholder="Search Events"
-                            value={searchQuery}
-                            onChange={handleSearch}
-                        />
-                        <img src="/events/search_icon.svg" alt="" />
-                    </div>
-                    <div className={styles.rightgroup}>
-                        <img src="/events/right_material.svg" alt="" />
-                    </div>
-                </div>
+            <div className={showEmptyWave ? styles.emptyWaveWrap : undefined}>
+                {/* Section 1: Golden Wave Spotlight Hero — EXPLORE THE EVENTS, Search & 3 Featured Cards */}
+                <EventsHero
+                    searchQuery={searchQuery}
+                    onSearchChange={setSearchQuery}
+                    spotlightEvents={spotlightEvents}
+                    isSearching={isSearching}
+                    loading={loading}
+                    hasResults={filteredEvents.length > 0}
+                />
 
-                <div className={styles.cardContainer}>
-                    {filteredEvents.map((item, idx) => (
-                        <Card
-                            onClick={() => openModal(item)}
-                            key={idx}
-                            event={item}
-                            closeHandler={closeModal}
-                        />
-                    ))}
-                </div>
-                {isModalOpen && (
-                    <Modal
-                        title={selectedEvent.name.split('#')[0]}
-                        body={selectedEvent}
-                        closeHandler={closeModal}
-                    />
-                )}
+                {/* Section 2: Full Events Grid with Figma Ratios & Glowing Golden Row Lines */}
+                <EventsGrid
+                    events={filteredEvents}
+                    loading={loading}
+                    error={error}
+                    isSearching={isSearching}
+                    searchQuery={searchQuery}
+                    onResetSearch={() => setSearchQuery('')}
+                    onRetry={loadEvents}
+                />
             </div>
 
-            <div className={styles.workshopContainer}>
-                <div className={styles.workshoptitletext}>Workshops</div>
-                <div className={styles.cardContainer}>
-                    {workshopcardarr.map((item, idx) => (
-                        <Card
-                            onClick={handleWorkshopNavigation}
-                            key={idx}
-                            event={item}
-                        />
-                    ))}
-                </div>
-            </div>
-
-
-            {/* Sponsors */}
-            <section className={styles.sponsors}>
-                <div className={styles.sponsors_title}>
-                    <h2>Our Proud Sponsors</h2>
-                    <h3>Strengthening the Vision Together</h3>
-                </div>
-                <div className={styles.sponsors_images_slider}>
-                    <SponsorsSlider images={sponsorImages} />
-                </div>
-            </section>
+            {/* Sponsors Band */}
+            <SponsorsStrip />
         </div>
     )
 }
+
 export default Events
