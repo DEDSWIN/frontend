@@ -1,0 +1,18 @@
+# Robots.txt for Anwesha 2027 (IIT Patna) - https://anwesha.iitp.ac.in
+# Private and old pages are kept out of Google with a "noindex" tag (lib/site.js), which Google can only read
+# when the page is not blocked here.
+User-agent: *
+Allow: /
+# Google needs the public event and fest data to see the pages the way visitors do
+Allow: /api/backend/events
+Allow: /api/backend/fest/catalog
+Allow: /api/backend/fest/workshops
+Disallow: /api/
+Disallow: /user/
+Disallow: /verify-email/
+Disallow: /reset-password/
+Disallow: /pay/
+Disallow: /payment-status
+Disallow: /test-payment
+
+Sitemap: https://anwesha.iitp.ac.in/sitemap.xml

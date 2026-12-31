@@ -1,240 +1,211 @@
-import { setRequestMeta } from 'next/dist/server/request-meta'
 import React, { useState, useEffect, useContext } from 'react'
+import { teamEventRegistrationNew } from '../../components/Event Registration/teamEventRegistration'
 import {
-    teamEventRegistration,
-    teamEventRegistrationiitp,
-} from '../../components/Event Registration/teamEventRegistration'
-import styles from '../../styles/EventRegistration.module.css'
+    TeamStayQuestion,
+    useStayOffer,
+} from '../../components/Event Registration/eventStay'
 import { AuthContext } from '../../components/authContext'
 import { useRouter } from 'next/router'
-import { motion } from 'framer-motion'
-import { ToastContainer, toast } from 'react-toastify'
-import 'react-toastify/dist/ReactToastify.css'
+import { Plus, Users, X } from 'lucide-react'
+import Head from 'next/head'
+import { toast } from 'react-toastify'
+import useAadharRetry from '../../components/Fest/useAadharRetry'
+import { formatINR } from '../../lib/fest'
+import {
+    AuthButton,
+    AuthField,
+    AuthLayout,
+    authShellStyles as shell,
+} from '../../components/UserRegister-Login/AuthShell'
+import styles from '../../styles/account-forms.module.css'
 
-
-
-const eventRegistration = () => {
+const EventRegistration = () => {
     const data = useContext(AuthContext)
     const router = useRouter()
-    const userData = useContext(AuthContext)
 
-    const {
-        id,
-        name,
-        description,
-        max_team_size,
-        min_team_size,
-        registration_fee,
-        tags,
-    } = router.query
+    const { id, name, max_team_size, min_team_size, registration_fee } =
+        router.query
 
-    const handleSubmit = (e) => {
+    const [isSubmitting, setIsSubmitting] = useState(false)
+    const { run: runWithAadhar, modal: aadharModal } = useAadharRetry()
+    const stayPrice = useStayOffer()
+    const [withStay, setWithStay] = useState(null)
+
+    const handleSubmit = async (e) => {
         e.preventDefault()
-        if (
-            userData.state.user.user_type ===
-            'iitp_student'
-        ) {
-            if (tags !== '5')
-                teamEventRegistrationiitp(
-                    id,
-                    teamName,
-                    memberID,
-                    router
-                )
-            else {
-                teamEventRegistration(
-                    id,
-                    teamName,
-                    memberID,
-                    userData.state.user.email_id,
-                    userData.state.user
-                        .phone_number,
-                    registration_fee,
-                    router,
-                    toast
-                )
-            }
-        } else {
-            // if (registration_fee !== "0.00")
-            teamEventRegistration(
-                id,
-                teamName,
-                memberID,
-                userData.state.user.email_id,
-                userData.state.user.phone_number,
-                registration_fee,
-                router,
-                toast
-            )
-            // else
-            //     teamEventRegistrationiitp(
-            //         id,
-            //         teamName,
-            //         memberID,
-            //         router,
-            //     )
-        }
+        if (isSubmitting) return // prevent double submission
 
+        setIsSubmitting(true)
+        try {
+            // Always use the new unified registration endpoint
+            await runWithAadhar(() =>
+                teamEventRegistrationNew(id, teamName, memberID, router, {
+                    withStay: Boolean(stayPrice && withStay),
+                })
+            )
+        } catch (error) {
+            console.error('[EventRegistration] Submit error:', error)
+            toast.error('Something went wrong. Please try again.', {
+                position: 'top-right',
+                autoClose: 3000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: true,
+                draggable: true,
+                progress: undefined,
+                theme: 'light',
+            })
+        } finally {
+            setIsSubmitting(false)
+        }
     }
 
+    // Logged-out visitors are sent to login by PrivateRoute in components/authContext.js
+    const ownId = data.state.user?.anwesha_id || ''
     useEffect(() => {
-        const anwID = data.state.user ? data.state.user.anwesha_id : ''
-        var arr = []
-        for (let i = 0; i < min_team_size; i++) {
-            arr.push('')
-        }
-        arr[0] = anwID
-        setMemberID(arr)
-        if (!data.isAuth) {
-            router.push('/userLogin')
-        }
-    }, [data])
+        const size = Math.max(1, Number(min_team_size) || 1)
+        setMemberID([ownId, ...Array(size - 1).fill('')])
+    }, [ownId, min_team_size])
 
     const [teamName, setTeamName] = useState('')
     const [memberID, setMemberID] = useState([])
 
-    const cn = (...classes) => {
-        return classes.filter(Boolean).join(' ');
-    }
+    const setMember = (index, value) =>
+        setMemberID((current) =>
+            current.map((item, i) => (i === index ? value : item))
+        )
+
+    const eventName = name?.split('#')[0].trim() || 'Event registration'
+    const fee = Number(registration_fee) || 0
+    const teamSize =
+        min_team_size && max_team_size
+            ? Number(min_team_size) === Number(max_team_size)
+                ? `Teams of ${max_team_size}.`
+                : `Teams of ${min_team_size} to ${max_team_size}.`
+            : ''
+    const filled = [teamName.trim(), ...memberID]
+    const progress = filled.filter(Boolean).length / filled.length
 
     return (
-        <div>
-            <ToastContainer
-                position="top-right"
-                autoClose={3000}
-                hideProgressBar={false}
-                newestOnTop
-                closeOnClick
-                rtl={false}
-                pauseOnFocusLoss
-                draggable
-                pauseOnHover
-                theme="light"
-            />
-            <div className={styles.container}>
-                <div className={styles.effectcontainer}>
-                    <div className={styles.content}>
-                        {/* <h1 className={styles.mainHeading}>Registration</h1> */}
-                        <form className={styles.mainForm} onSubmit={handleSubmit}>
-                            <motion.div
-                                initial={{ opacity: 0, x: '-100%' }}
-                                whileInView={{ opacity: 1, x: '0%' }}
-                                transition={{ duration: 1 }}
-                            >
-                                {/* <h2 className={styles.subHeading}>Team Details</h2> */}
-                                <h2>{(name?.split('#')[0]) ?? 'DefaultName'}</h2>
-                                <br />
-                                {/* <div className={styles.form_row}>
-                                <div className={styles.field}>
-                                    <label htmlFor="Event_Name">
-                                        Event Name
-                                    </label>
-                                    <br />
+        <>
+            <Head>
+                <title>
+                    {name
+                        ? `${eventName} Registration - Anwesha 2027`
+                        : 'Event Registration - Anwesha 2027'}
+                </title>
+                <link rel="icon" href="/logo_no_bg.svg" />
+            </Head>
+            <AuthLayout
+                title={eventName}
+                subtitle={[teamSize, fee > 0 && `Entry fee ${formatINR(fee)}.`]
+                    .filter(Boolean)
+                    .join(' ')}
+                cardTitle="Register your team"
+                cardSubtitle="Everyone needs an Anwesha account. Their Anwesha ID is on their profile page."
+                progress={progress}
+                wide
+            >
+                <form className={shell.form} onSubmit={handleSubmit}>
+                    <AuthField
+                        id="team-name"
+                        type="text"
+                        name="Teams_Name"
+                        label="Team name"
+                        icon={Users}
+                        placeholder="Eg: Pwolians"
+                        value={teamName}
+                        onChange={(e) => setTeamName(e.target.value)}
+                        required
+                    />
+
+                    <fieldset className={styles.members}>
+                        <legend className={shell.label}>Team members</legend>
+                        <ol>
+                            {memberID.map((item, index) => (
+                                <li key={index}>
+                                    <span aria-hidden="true">{index + 1}</span>
                                     <input
                                         type="text"
-                                        name="Event_Name"
-                                        // placeholder='Dance Event'
-                                        readOnly
-                                        value={name}
+                                        name="Team_Member"
+                                        className={shell.input}
+                                        aria-label={
+                                            index
+                                                ? `Anwesha ID of member ${
+                                                      index + 1
+                                                  }`
+                                                : 'Your Anwesha ID'
+                                        }
+                                        placeholder="ANW-1792162204885-D4C4"
+                                        autoCapitalize="characters"
+                                        autoComplete="off"
+                                        spellCheck={false}
+                                        value={item}
+                                        readOnly={!index}
+                                        onChange={(e) =>
+                                            setMember(
+                                                index,
+                                                e.target.value
+                                                    .trim()
+                                                    .toUpperCase()
+                                            )
+                                        }
+                                        required
+                                        maxLength={40}
                                     />
-                                    <br />
-                                </div>
-                            </div> */}
-                                <div className={styles.form_row}>
-                                    <div className={styles.field}>
-                                        <label htmlFor="Teams_Name">
-                                            Team Name
-                                        </label>
-                                        <br />
-                                        <input
-                                            type="text"
-                                            name="Teams_Name"
-                                            placeholder="Eg: Pwolians"
-                                            required
-                                            value={teamName}
-                                            onChange={(e) =>
-                                                setTeamName(e.target.value)
+                                    {index > 0 && index >= min_team_size && (
+                                        <button
+                                            type="button"
+                                            aria-label={`Remove member ${
+                                                index + 1
+                                            }`}
+                                            onClick={() =>
+                                                setMemberID(
+                                                    memberID.filter(
+                                                        (_, i) => i !== index
+                                                    )
+                                                )
                                             }
-                                        />
-                                        <br />
-                                    </div>
-                                </div>
-                                <div
-                                    className={styles.members}
-                                    style={{
-                                        display: 'flex',
-                                        flexWrap: 'wrap',
-                                        width: '100%',
-                                    }}
-                                >
-                                    {memberID.map((item, index) => {
-                                        return (
-                                            <div
-                                                key={index}
-                                                className={styles.member_input}
-                                            >
-                                                <span>{index + 1}</span>
-                                                <div>ANW</div>
-                                                <input
-                                                    type="text"
-                                                    name="Team_Member"
-                                                    // required
-                                                    value={item.substring(3)}
-                                                    readOnly={!index}
-                                                    onChange={(e) => {
-                                                        let arr = [...memberID]
-                                                        arr[index] =
-                                                            'ANW' + e.target.value
-                                                        setMemberID([...arr])
-                                                    }}
-                                                    // key={index + 1}
-                                                    required
-                                                    minLength={7}
-                                                    maxLength={7}
-                                                />
-                                                {index >= min_team_size ? (
-                                                    <img
-                                                        src="/assets/remove.svg"
-                                                        onClick={() => {
-                                                            let arr = memberID
-                                                            arr.splice(index, 1)
-                                                            setMemberID([...arr])
-                                                        }}
-                                                    />
-                                                ) : null}
-                                            </div>
-                                        )
-                                    })}
-                                </div>
-                                {memberID.length < max_team_size ? (
-                                    <button
-                                        className={styles.add_member_btn}
-                                        onClick={(e) => {
-                                            e.preventDefault()
-                                            setMemberID([...memberID, ''])
-                                        }}
-                                    >
-                                        <img src="/assets/plus.svg" />
-                                        Add Team Member
-                                    </button>
-                                ) : null}
-                                <br />
-                                <div className={styles.register_btn_box}>
-                                    <button
-                                        className={cn(styles.register_button, styles.register_button_small)}
-                                        type='submit'
-                                    >
-                                        REGISTER
-                                    </button>
-                                </div>
-                            </motion.div>
-                        </form>
-                    </div>
-                </div>
-            </div>
+                                        >
+                                            <X size={18} aria-hidden="true" />
+                                        </button>
+                                    )}
+                                </li>
+                            ))}
+                        </ol>
+                        {memberID.length < max_team_size && (
+                            <button
+                                type="button"
+                                className={styles.smallButton}
+                                onClick={() => setMemberID([...memberID, ''])}
+                            >
+                                <Plus size={17} aria-hidden="true" />
+                                Add a member
+                            </button>
+                        )}
+                    </fieldset>
 
-        </div>
+                    {stayPrice && (
+                        <TeamStayQuestion
+                            price={stayPrice}
+                            people={memberID.length}
+                            fee={fee}
+                            value={withStay}
+                            onChange={setWithStay}
+                        />
+                    )}
+
+                    <AuthButton
+                        loading={isSubmitting}
+                        loadingLabel="Registering"
+                    >
+                        Register
+                    </AuthButton>
+                </form>
+            </AuthLayout>
+            {aadharModal}
+        </>
     )
 }
 
-export default eventRegistration
+export default EventRegistration

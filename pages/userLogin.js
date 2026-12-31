@@ -1,19 +1,15 @@
 import Head from 'next/head'
-import styles from '../styles/ca.module.css'
 import UserLoginForm from '../components/UserRegister-Login/login'
 
 export default function userLogin() {
     return (
         <>
             <Head>
-                <title>User Login - Anwesha 2025</title>
-                <meta name="description" content="Anwesha 2024" />
-                <link rel="icon" href="./logo_no_bg.svg" />
+                <title>User Login - Anwesha 2027</title>
+                <meta name="description" content="Sign in to Anwesha 2027 — IIT Patna's annual socio-cultural festival." />
+                <link rel="icon" href="/logo_no_bg.svg" />
             </Head>
-            {/* <Navbar /> */}
-            <div className={styles.container} loading="lazy">
-                <UserLoginForm />;
-            </div>
+            <UserLoginForm />
         </>
     )
 }
